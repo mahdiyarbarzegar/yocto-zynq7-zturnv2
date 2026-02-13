@@ -1,0 +1,4 @@
+&sdhci0 {
+	disable-wp;
+	no-1-8-v;
+};

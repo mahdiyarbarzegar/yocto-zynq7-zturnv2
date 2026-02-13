@@ -1,0 +1,3 @@
+part /boot --source rootfs --change-directory=boot --ondisk mmcblk0 --fstype=vfat --use-label --label boot --active --align 4 --fixed-size 256M
+part / --source rootfs --exclude-path=boot/ --ondisk mmcblk0 --fstype=erofs --use-label --label root --align 4 --fixed-size 1024M
+part /var --source empty --ondisk mmcblk0 --fstype=ext4 --use-label --label var --align 4 --size 0

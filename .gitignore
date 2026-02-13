@@ -1,0 +1,15 @@
+build/*
+!build/conf
+build/conf/*
+!build/conf/bblayers.conf
+!build/conf/cache.conf
+!build/conf/conf-notes.txt
+!build/conf/conf-summary.txt
+!build/conf/local.conf
+!build/conf/templateconf.cfg
+
+output/*
+.Xil
+.idea
+
+

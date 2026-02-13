@@ -1,0 +1,22 @@
+setenv kernel_addr_r @@KERNEL_LOAD_ADDRESS@@
+setenv fdt_addr_r @@DEVICETREE_ADDRESS@@
+setenv ipaddr @@IPADDR@@
+setenv serverip @@SERVERIP@@
+setenv gatewayip @@GATEWAYIP@@
+
+setenv boot_emmc \
+"fatload mmc 0:1 ${kernel_addr_r} @@KERNEL_IMAGETYPE@@;" \
+"fatload mmc 0:1 ${fdt_addr_r} @@DEVICETREE_NAME@@;" \
+"setenv bootargs console=ttyPS0,115200 earlycon root=/dev/mmcblk0p2 rw rootwait;" \
+"@@KERNEL_BOOTCMD@@ ${kernel_addr_r} - ${fdt_addr_r}"
+
+setenv boot_nfs \
+"tftpboot ${kernel_addr_r} @@UBOOT_TFTP_KERNEL_PATH@@/@@KERNEL_IMAGETYPE@@;" \
+"tftpboot ${fdt_addr_r} @@UBOOT_TFTP_DEVICETREE_PATH@@/@@DEVICETREE_NAME@@;" \
+"setenv bootargs console=ttyPS0,115200 earlycon root=/dev/nfs rw rootwait nfsroot=${serverip}:@@UBOOT_NFSROOT@@,nfsvers=3 ip=${ipaddr}:${serverip}:${gatewayip};" \
+"@@KERNEL_BOOTCMD@@ ${kernel_addr_r} - ${fdt_addr_r}"
+
+setenv bootmenu_0 @@BOOT_TITLE@@ eMMC Boot=run boot_emmc
+setenv bootmenu_1 @@BOOT_TITLE@@ NFS Boot(OS Upgrade)=run boot_nfs
+
+bootmenu 10

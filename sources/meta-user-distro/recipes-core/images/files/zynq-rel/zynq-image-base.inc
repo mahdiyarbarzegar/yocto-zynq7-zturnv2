@@ -1,0 +1,1 @@
+IMAGE_FSTYPES:append = " wic.gz wic.bmap"

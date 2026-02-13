@@ -1,0 +1,2 @@
+part /boot --source rootfs --change-directory=boot --fstype=vfat --use-label --label boot --active --align 4 --fixed-size=256M
+part / --source rootfs --exclude-path=boot/ --fstype=ext4 --use-label --label root --align 4 --size=2G

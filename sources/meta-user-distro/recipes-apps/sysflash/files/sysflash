@@ -1,0 +1,100 @@
+#!/bin/sh
+
+
+SEARCH_DIR="/mnt/syspkg"
+BLOCK_DEV="/dev/mmcblk0"
+IMAGE=""
+REBOOT_SYSTEM=0
+
+
+show_help() {
+	echo "Usage: sysflash [OPTION] [IMAGE_NAME]"
+	echo
+	echo "Options:"
+	echo -e "  -h, --help \tDisplay this help message."
+	echo -e "  -l, --list \tList the available images."
+	echo -e "  -r, --reboot \tReboot the system after flash eMMC."
+	echo -e "  <image> \tImage name to be flashed on eMMC."
+}
+
+list_images() {
+	find "$SEARCH_DIR" -maxdepth 1 -type d | while read -r dir; do
+		if [ "$dir" != "$SEARCH_DIR" ]; then
+			echo "$(basename "$dir")"
+		fi
+	done
+}
+
+validate_image() {
+	if find $SEARCH_DIR -maxdepth 1 -type d -name $1 -print -quit | grep -q .; then
+		if [ ! -f $SEARCH_DIR/$IMAGE/*.wic.gz ] && [ ! -f $SEARCH/$IMAGE/*.bmap ]; then
+			echo "image directory content does not exist!"
+			return 1
+		fi	
+	
+		echo "image $IMAGE exits"
+		return 0
+	else
+		echo "image $IMAGE does not exist"
+		return 1
+	fi 
+}
+
+flash_system() {
+	if [ ! -b $BLOCK_DEV ]; then
+		echo "Error: $BLOCK_DEV not found!"
+		return 1
+	fi	
+
+	PARTITIONS=$(ls $BLOCK_DEV* 2>/dev/null)
+
+	if [ -z "$PARTITIONS" ]; then
+		echo "NO partitions found on $BLOCK_DEV."
+		return 1
+	fi
+
+	echo "Unmounting partitions of $BLOCK_DEV..."
+	for part in $PARTITIONS; do
+		umount $part > /dev/null
+	done
+
+	bmaptool copy --bmap $SEARCH_DIR/$IMAGE/*.bmap $SEARCH_DIR/$IMAGE/*.wic.gz $BLOCK_DEV
+}
+
+if [ $# -eq 0 ]; then
+	show_help
+	exit
+fi
+
+while [[ $# -gt 0 ]]; do
+	case "$1" in
+		-h | --help)
+			show_help
+			exit
+			;;
+		
+		-l | --list)
+			list_images
+			exit
+			;;
+			
+		-r | --reboot)
+			REBOOT_SYSTEM=1
+			shift
+			;;
+		*)
+			IMAGE="$1"
+			break;
+			;;		
+	esac
+done
+
+if validate_image $IMAGE; then
+	flash_system $IMAGE
+	if [ $REBOOT_SYSTEM == 1 ]; then
+		echo "system will reboot..."
+		reboot
+	fi
+fi
+
+exit
